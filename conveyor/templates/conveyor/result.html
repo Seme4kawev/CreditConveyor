@@ -1,0 +1,120 @@
+{% extends "conveyor/base.html" %}
+
+{% block title %}Результат скоринга — Заявка #{{ app.pk }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+
+        <!-- Decision Banner -->
+        <div class="decision-banner {{ app.decision }} animate-in">
+            {% if app.decision == 'approved' %}
+                <h2><i class="bi bi-check-circle"></i> Заявка одобрена</h2>
+            {% elif app.decision == 'rejected' %}
+                <h2><i class="bi bi-x-circle"></i> В кредите отказано</h2>
+            {% else %}
+                <h2><i class="bi bi-hourglass-split"></i> Направлено на ручное рассмотрение</h2>
+            {% endif %}
+            <p>{{ app.decision_comment }}</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Scoring Gauge -->
+            <div class="col-md-4 animate-in animate-delay-1">
+                <div class="glass-card-static text-center">
+                    <h3 style="font-size: 1rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+                        Скоринговый балл
+                    </h3>
+                    <div class="scoring-gauge" style="--score-deg: {{ app.scoring_score|default:0 }};">
+                        <div class="scoring-gauge-inner">
+                            <div class="scoring-value">{{ app.scoring_score }}</div>
+                            <div class="scoring-label">из 100</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PDN & Payment info -->
+            <div class="col-md-4 animate-in animate-delay-2">
+                <div class="glass-card-static">
+                    <h3 style="font-size: 1rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        Показатель долговой нагрузки
+                    </h3>
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--{{ pdn_color }});">
+                        {{ app.pdn_value }}%
+                    </div>
+                    <div class="pdn-bar">
+                        <div class="pdn-bar-fill pdn-{{ pdn_color }}"
+                             style="width: {{ pdn_width }}%;"></div>
+                    </div>
+
+                    <hr style="border-color: var(--border-color); margin: 1.5rem 0;">
+
+                    <div style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0.25rem;">
+                        Ежемесячный платёж
+                    </div>
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--text-heading);">
+                        {{ app.monthly_payment|floatformat:2 }} ₽
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key info -->
+            <div class="col-md-4 animate-in animate-delay-3">
+                <div class="glass-card-static">
+                    <h3 style="font-size: 1rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        Параметры кредита
+                    </h3>
+                    <div class="mb-3">
+                        <small style="color: var(--text-muted);">Сумма</small>
+                        <div style="font-weight: 600;">{{ app.credit_amount|floatformat:2 }} ₽</div>
+                    </div>
+                    <div class="mb-3">
+                        <small style="color: var(--text-muted);">Ставка</small>
+                        <div style="font-weight: 600;">{{ app.interest_rate }}% годовых</div>
+                    </div>
+                    <div class="mb-3">
+                        <small style="color: var(--text-muted);">Срок</small>
+                        <div style="font-weight: 600;">{{ app.credit_term_months }} мес.</div>
+                    </div>
+                    <div>
+                        <small style="color: var(--text-muted);">Расходы на семью</small>
+                        <div style="font-weight: 600;">{{ app.family_expenses|floatformat:2 }} ₽/мес.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scoring factors -->
+        <div class="glass-card-static mt-4 animate-in animate-delay-4">
+            <h3 style="font-size: 1rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                Факторы оценки
+            </h3>
+            {% for factor in scoring.factors %}
+                <div class="factor-item">
+                    <span class="factor-desc">{{ factor.description }}</span>
+                    <span class="factor-points {% if factor.points > 0 %}positive{% elif factor.points < 0 %}negative{% else %}neutral{% endif %}">
+                        {% if factor.points > 0 %}+{% endif %}{{ factor.points }}
+                    </span>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex gap-3 mt-4 animate-in animate-delay-4">
+            <a href="{% url 'conveyor:application_detail' pk=app.pk %}" class="btn-primary-gold">
+                <i class="bi bi-eye"></i> Подробнее
+            </a>
+            {% if app.decision == 'approved' %}
+                <a href="{% url 'conveyor:download_contract' pk=app.pk %}" class="btn-outline-light-custom">
+                    <i class="bi bi-file-earmark-arrow-down"></i> Скачать договор
+                </a>
+            {% endif %}
+            <a href="{% url 'conveyor:wizard_step' step='1' %}" class="btn-outline-light-custom">
+                <i class="bi bi-plus-lg"></i> Новая заявка
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

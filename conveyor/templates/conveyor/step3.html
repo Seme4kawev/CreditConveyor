@@ -1,0 +1,86 @@
+{% extends "conveyor/base.html" %}
+
+{% block title %}Шаг {{ step }} — {{ step_title }}{% endblock %}
+{% block nav_wizard %}active{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+
+        <!-- Wizard Progress -->
+        <div class="wizard-progress animate-in">
+            {% for s in "1234" %}
+            <div class="wizard-step {% if s == step %}active{% elif s < step %}completed{% endif %}">
+                <div class="wizard-step-number">
+                    {% if s < step %}
+                        <i class="bi bi-check-lg"></i>
+                    {% else %}
+                        {{ s }}
+                    {% endif %}
+                </div>
+                <div class="wizard-step-label">
+                    {% if s == "1" %}Паспорт{% elif s == "2" %}Финансы{% elif s == "3" %}Семья{% else %}Кредит{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Form Card -->
+        <div class="glass-card-static animate-in animate-delay-1">
+            <h1 class="page-title">{{ step_title }}</h1>
+            <p class="page-subtitle">Шаг {{ step }} из {{ total_steps }}</p>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                {% for field in form %}
+                <div class="mb-3">
+                    <label for="{{ field.id_for_label }}" class="form-label">
+                        {{ field.label }}
+                        {% if field.field.required %}<span style="color: var(--red);">*</span>{% endif %}
+                    </label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <small class="form-text" style="color: var(--text-muted);">{{ field.help_text }}</small>
+                    {% endif %}
+                    {% if field.errors %}
+                        {% for error in field.errors %}
+                            <div class="error-message">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert" style="background: var(--red-bg); border: 1px solid rgba(239,68,68,0.2); color: var(--red); border-radius: var(--radius-sm); padding: 0.75rem 1rem; margin-bottom: 1rem;">
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="d-flex justify-content-between mt-4">
+                    {% if prev_step %}
+                        <a href="{% url 'conveyor:wizard_step' step=prev_step %}"
+                           class="btn-outline-light-custom">
+                            <i class="bi bi-arrow-left"></i> Назад
+                        </a>
+                    {% else %}
+                        <a href="{% url 'conveyor:index' %}" class="btn-outline-light-custom">
+                            <i class="bi bi-arrow-left"></i> На главную
+                        </a>
+                    {% endif %}
+
+                    <button type="submit" class="btn-primary-gold">
+                        {% if step == "4" %}
+                            <i class="bi bi-calculator"></i> Рассчитать
+                        {% else %}
+                            Далее <i class="bi bi-arrow-right"></i>
+                        {% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

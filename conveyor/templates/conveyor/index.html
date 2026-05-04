@@ -1,0 +1,90 @@
+{% extends "conveyor/base.html" %}
+
+{% block title %}Кредитный конвейер — Главная{% endblock %}
+{% block nav_home %}active{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <h1 class="hero-title animate-in">
+        АИС <span>«Кредитный конвейер»</span>
+    </h1>
+    <p class="hero-subtitle animate-in animate-delay-1">
+        Автоматизированная система обработки кредитных заявок физических лиц
+        с модулем скоринга и генерацией документов
+    </p>
+    <div class="hero-actions animate-in animate-delay-2">
+        <a href="{% url 'conveyor:wizard_step' step='1' %}" class="btn-primary-gold">
+            <i class="bi bi-file-earmark-plus"></i> Создать заявку
+        </a>
+        <a href="{% url 'conveyor:dashboard' %}" class="btn-outline-light-custom">
+            <i class="bi bi-speedometer2"></i> Дашборд инспектора
+        </a>
+    </div>
+</section>
+
+<!-- Statistics -->
+<div class="row g-4 mb-4 animate-in animate-delay-3">
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-value">{{ total }}</div>
+            <div class="stat-label">Всего заявок</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-value" style="color: var(--green);">{{ approved }}</div>
+            <div class="stat-label">Одобрено</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-value" style="color: var(--red);">{{ rejected }}</div>
+            <div class="stat-label">Отказано</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-value" style="color: var(--yellow);">{{ manual }}</div>
+            <div class="stat-label">На рассмотрении</div>
+        </div>
+    </div>
+</div>
+
+<!-- Info cards -->
+<div class="row g-4 animate-in animate-delay-4">
+    <div class="col-md-4">
+        <div class="glass-card text-center">
+            <div style="font-size: 2.5rem; margin-bottom: 1rem;">📋</div>
+            <h3 style="font-size: 1.1rem; color: var(--text-heading); margin-bottom: 0.5rem;">
+                Ввод данных
+            </h3>
+            <p style="color: var(--text-secondary); font-size: 0.875rem; margin: 0;">
+                Паспорт, СНИЛС, ИНН с алгоритмической проверкой контрольных чисел
+            </p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="glass-card text-center">
+            <div style="font-size: 2.5rem; margin-bottom: 1rem;">📊</div>
+            <h3 style="font-size: 1.1rem; color: var(--text-heading); margin-bottom: 0.5rem;">
+                Скоринг и ПДН
+            </h3>
+            <p style="color: var(--text-secondary); font-size: 0.875rem; margin: 0;">
+                Балльная модель оценки кредитоспособности, расчёт долговой нагрузки
+            </p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="glass-card text-center">
+            <div style="font-size: 2.5rem; margin-bottom: 1rem;">📄</div>
+            <h3 style="font-size: 1.1rem; color: var(--text-heading); margin-bottom: 0.5rem;">
+                Договор
+            </h3>
+            <p style="color: var(--text-secondary); font-size: 0.875rem; margin: 0;">
+                Генерация кредитного договора по 353-ФЗ с графиком платежей
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

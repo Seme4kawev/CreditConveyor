@@ -1,0 +1,111 @@
+{% extends "conveyor/base.html" %}
+
+{% block title %}Дашборд — Кредитный конвейер{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 animate-in">
+    <div>
+        <h1 class="page-title">АРМ Кредитного инспектора</h1>
+        <p class="page-subtitle" style="margin-bottom: 0;">Управление кредитными заявками</p>
+    </div>
+    <a href="{% url 'conveyor:wizard_step' step='1' %}" class="btn-primary-gold">
+        <i class="bi bi-plus-lg"></i> Новая заявка
+    </a>
+</div>
+
+<!-- Filters -->
+<div class="glass-card-static mb-4 animate-in animate-delay-1">
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="{% url 'conveyor:dashboard' %}"
+           class="{% if not status_filter %}btn-primary-gold{% else %}btn-outline-light-custom{% endif %}"
+           style="font-size: 0.85rem; padding: 0.5rem 1rem;">
+            Все
+        </a>
+        {% for value, label in statuses %}
+            <a href="{% url 'conveyor:dashboard' %}?status={{ value }}"
+               class="{% if status_filter == value %}btn-primary-gold{% else %}btn-outline-light-custom{% endif %}"
+               style="font-size: 0.85rem; padding: 0.5rem 1rem;">
+                {{ label }}
+            </a>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Applications Table -->
+<div class="glass-card-static animate-in animate-delay-2" style="padding: 0; overflow: hidden;">
+    {% if apps_data %}
+        <div style="overflow-x: auto;">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Заёмщик</th>
+                        <th>Сумма</th>
+                        <th>Ставка</th>
+                        <th>Платёж</th>
+                        <th>ПДН</th>
+                        <th>Балл</th>
+                        <th>Решение</th>
+                        <th>Дата</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in apps_data %}
+                        <tr>
+                            <td style="color: var(--text-muted);">{{ item.obj.pk }}</td>
+                            <td>
+                                <strong>{{ item.obj.last_name }} {{ item.obj.first_name }}</strong>
+                            </td>
+                            <td>{{ item.obj.credit_amount|floatformat:0 }} ₽</td>
+                            <td>{{ item.obj.interest_rate }}%</td>
+                            <td>{{ item.obj.monthly_payment|floatformat:0 }} ₽</td>
+                            <td>
+                                <span style="color: var(--{{ item.pdn_color }});">
+                                    {{ item.obj.pdn_value }}%
+                                </span>
+                            </td>
+                            <td>
+                                <strong>{{ item.obj.scoring_score }}</strong>
+                            </td>
+                            <td>
+                                <span class="badge-{{ item.obj.decision }}">
+                                    {% if item.obj.decision == 'approved' %}
+                                        <i class="bi bi-check-circle-fill"></i>
+                                    {% elif item.obj.decision == 'rejected' %}
+                                        <i class="bi bi-x-circle-fill"></i>
+                                    {% elif item.obj.decision == 'manual' %}
+                                        <i class="bi bi-exclamation-circle-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-clock-fill"></i>
+                                    {% endif %}
+                                    {{ item.obj.get_decision_display }}
+                                </span>
+                            </td>
+                            <td style="color: var(--text-muted); font-size: 0.85rem;">
+                                {{ item.obj.created_at|date:"d.m.Y" }}
+                            </td>
+                            <td>
+                                <a href="{% url 'conveyor:application_detail' pk=item.obj.pk %}"
+                                   class="btn-outline-light-custom"
+                                   style="padding: 0.375rem 0.75rem; font-size: 0.8rem;">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="text-center" style="padding: 3rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;">📋</div>
+            <p style="color: var(--text-muted);">Нет заявок для отображения</p>
+            <a href="{% url 'conveyor:wizard_step' step='1' %}" class="btn-primary-gold mt-2">
+                <i class="bi bi-plus-lg"></i> Создать первую заявку
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
